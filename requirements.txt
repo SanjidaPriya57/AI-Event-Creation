@@ -1,0 +1,6 @@
+flask
+flask-cors
+flask-pymongo
+pymongo
+openai
+python-dotenv
