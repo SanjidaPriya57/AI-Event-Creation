@@ -4,3 +4,4 @@ flask-pymongo
 pymongo
 openai
 python-dotenv
+flask-sqlalchemy

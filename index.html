@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Event Creator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f4f4f2;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid #e5e5e5;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 {
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    header span {
+      font-size: 13px;
+      color: #888;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      overflow: hidden;
+      width: fit-content;
+      background: #fff;
+      margin-bottom: 24px;
+    }
+
+    .tab {
+      padding: 8px 20px;
+      font-size: 13px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      color: #666;
+      transition: background 0.15s;
+      font-family: inherit;
+    }
+
+    .tab.active {
+      background: #efefed;
+      color: #1a1a1a;
+      font-weight: 500;
+    }
+
+    .tab:not(:last-child) {
+      border-right: 1px solid #e0e0e0;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      font-size: 12px;
+      color: #666;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 12px;
+      font-size: 14px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      background: #fff;
+      color: #1a1a1a;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #aaa;
+    }
+
+    textarea {
+      height: 130px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      padding: 9px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #fff;
+      color: #1a1a1a;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+
+    .btn:hover {
+      background: #f0f0ee;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-blue {
+      background: #1a56db;
+      color: #fff;
+      border-color: #1a56db;
+    }
+
+    .btn-blue:hover {
+      background: #1648c2;
+    }
+
+    .btn-send {
+      background: transparent;
+      color: #1a56db;
+      border: 1px solid #1a56db;
+      padding: 5px 14px;
+      font-size: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+
+    .btn-send:hover {
+      background: #eef3fd;
+    }
+
+    .btn-sm {
+      background: transparent;
+      color: #666;
+      border: 1px solid #e0e0e0;
+      padding: 5px 12px;
+      font-size: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+
+    .btn-sm:hover {
+      background: #f4f4f2;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border: 2px solid #ccc;
+      border-top-color: #555;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .error {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #b91c1c;
+      margin-top: 12px;
+    }
+
+    .success {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #166534;
+      margin-top: 12px;
+    }
+
+    .draft-card {
+      background: #fff;
+      border: 1px solid #e5e5e5;
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+    }
+
+    .draft-card.sent {
+      opacity: 0.55;
+    }
+
+    .draft-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .draft-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .badge-draft {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-sent {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .draft-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .draft-meta span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .draft-desc {
+      font-size: 13px;
+      color: #555;
+      background: #f9f9f8;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+
+    .draft-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .assign-select {
+      font-size: 12px;
+      padding: 5px 10px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      background: #fff;
+      color: #1a1a1a;
+      cursor: pointer;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 48px 16px;
+      color: #aaa;
+      font-size: 14px;
+    }
+
+    .empty-icon {
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 6px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>AI Event Creator</h1>
+    <span>Powered by OpenAI</span>
+  </header>
+
+  <div class="container">
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('ai')">AI Generation</button>
+      <button class="tab" onclick="switchTab('manual')">Manual</button>
+      <button class="tab" onclick="switchTab('drafts')">
+        Drafts <span class="count-pill" id="draft-count">0</span>
+      </button>
+    </div>
+
+    <!-- ── AI TAB ── -->
+    <div id="tab-ai" class="panel active">
+      <div class="card">
+        <p class="section-title">Paste any text</p>
+        <div class="form-group">
+          <textarea id="raw-text"
+            placeholder="Paste an email, message, or any text with event details…
+
+Example:
+Hey team, we have a sprint review on Friday April 11th at 2pm in the main boardroom. Also reminder that Sarah's onboarding is Thursday at 10am on Zoom. Weekly standup stays at Monday 9am Room 3A."></textarea>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-blue" id="extract-btn" onclick="extractEvents()">
+            Extract Events
+          </button>
+          <span class="hint">Backend must be running on <code>http://localhost:5000</code></span>
+        </div>
+        <div id="ai-msg"></div>
+      </div>
+    </div>
+
+    <!-- ── MANUAL TAB ── -->
+    <div id="tab-manual" class="panel">
+      <div class="card">
+        <p class="section-title">Create event manually</p>
+        <div class="form-group">
+          <label>Event title *</label>
+          <input type="text" id="m-title" placeholder="e.g. Team standup" />
+        </div>
+        <div class="form-row">
+          <div>
+            <label>Date</label>
+            <input type="date" id="m-date" />
+          </div>
+          <div>
+            <label>Time</label>
+            <input type="time" id="m-time" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" id="m-location" placeholder="e.g. Room 3A or Zoom link" />
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="m-desc" placeholder="Optional notes" />
+        </div>
+        <div class="form-group">
+          <label>Assign to</label>
+          <select id="m-assign">
+            <option value="">— select person —</option>
+            <option>Alice</option>
+            <option>Bob</option>
+            <option>Carol</option>
+            <option>Dave</option>
+          </select>
+        </div>
+        <button class="btn" onclick="addManual()">Add to Drafts</button>
+        <div id="manual-msg"></div>
+      </div>
+    </div>
+
+    <!-- ── DRAFTS TAB ── -->
+    <div id="tab-drafts" class="panel">
+      <div id="drafts-list"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const API = "http://localhost:8001/api/events";
+    const PEOPLE = ["", "Alice", "Bob", "Carol", "Dave"];
+
+    // ── Tab switching ──────────────────────────────────────────
+    function switchTab(name) {
+      ["ai", "manual", "drafts"].forEach((t, i) => {
+        document.querySelectorAll(".tab")[i].classList.toggle("active", t === name);
+        document.getElementById("tab-" + t).classList.toggle("active", t === name);
+      });
+      if (name === "drafts") loadDrafts();
+    }
+
+    // ── Show message ───────────────────────────────────────────
+    function showMsg(id, text, type = "error") {
+      const el = document.getElementById(id);
+      el.className = type;
+      el.textContent = text;
+      el.style.display = text ? "block" : "none";
+    }
+
+    // ── Extract via backend ────────────────────────────────────
+    async function extractEvents() {
+      const text = document.getElementById("raw-text").value.trim();
+      if (!text) { showMsg("ai-msg", "Please paste some text first."); return; }
+
+      const btn = document.getElementById("extract-btn");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Extracting…';
+      showMsg("ai-msg", "", "");
+
+      try {
+        const res = await fetch(`${API}/extract`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text }),
+        });
+        const data = await res.json();
+
+        if (!data.success) throw new Error(data.error);
+
+        if (data.count === 0) {
+          showMsg("ai-msg", "No events found in the text. Try with more specific content.", "error");
+        } else {
+          showMsg("ai-msg", `${data.count} event(s) extracted and saved as drafts!`, "success");
+          updateCount();
+        }
+      } catch (e) {
+        showMsg("ai-msg", "Error: " + e.message + ". Make sure the backend is running.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Extract Events";
+      }
+    }
+
+    // ── Add manual event (calls backend) ──────────────────────
+    async function addManual() {
+      const title = document.getElementById("m-title").value.trim();
+      if (!title) { showMsg("manual-msg", "Title is required."); return; }
+
+      const date = document.getElementById("m-date").value;
+      const time = document.getElementById("m-time").value;
+
+      try {
+        const res = await fetch(`${API}/extract`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: `Event: ${title}. ${date ? "Date: " + date + "." : ""} ${time ? "Time: " + time + "." : ""} ${document.getElementById("m-location").value ? "Location: " + document.getElementById("m-location").value + "." : ""} ${document.getElementById("m-desc").value ? document.getElementById("m-desc").value : ""}`
+          }),
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error);
+
+        showMsg("manual-msg", "Event added to drafts!", "success");
+        document.getElementById("m-title").value = "";
+        document.getElementById("m-date").value = "";
+        document.getElementById("m-time").value = "";
+        document.getElementById("m-location").value = "";
+        document.getElementById("m-desc").value = "";
+        document.getElementById("m-assign").value = "";
+        updateCount();
+      } catch (e) {
+        showMsg("manual-msg", "Error: " + e.message);
+      }
+    }
+
+    // ── Load drafts from backend ───────────────────────────────
+    async function loadDrafts() {
+      const el = document.getElementById("drafts-list");
+      el.innerHTML = `<div class="empty"><div class="spinner"></div> Loading…</div>`;
+
+      try {
+        const res = await fetch(`${API}/`);
+        const data = await res.json();
+
+        if (!data.success) throw new Error(data.error);
+
+        renderDrafts(data.events);
+        document.getElementById("draft-count").textContent =
+          data.events.filter(e => e.status === "draft").length;
+      } catch (e) {
+        el.innerHTML = `<div class="error">Could not load drafts: ${e.message}</div>`;
+      }
+    }
+
+    async function updateCount() {
+      try {
+        const res = await fetch(`${API}/`);
+        const data = await res.json();
+        document.getElementById("draft-count").textContent =
+          data.events.filter(e => e.status === "draft").length;
+      } catch { }
+    }
+
+    // ── Render draft cards ─────────────────────────────────────
+    function renderDrafts(events) {
+      const el = document.getElementById("drafts-list");
+
+      if (!events.length) {
+        el.innerHTML = `<div class="empty"><div class="empty-icon">📭</div>No event drafts yet.<br>Use AI generation or manual entry.</div>`;
+        return;
+      }
+
+      el.innerHTML = events.map(e => `
+      <div class="draft-card ${e.status === 'sent' ? 'sent' : ''}" id="card-${e.id}">
+        <div class="draft-header">
+          <span class="draft-title">${e.title}</span>
+          <span class="badge ${e.status === 'sent' ? 'badge-sent' : 'badge-draft'}">
+            ${e.status === 'sent' ? 'Sent' : 'Draft'}
+          </span>
+        </div>
+
+        <div class="draft-meta">
+          ${e.date ? `<span>📅 ${e.date}${e.time ? ' at ' + e.time : ''}</span>` : ''}
+          ${e.location ? `<span>📍 ${e.location}</span>` : ''}
+          ${e.assigned_to ? `<span>👤 ${e.assigned_to}</span>` : ''}
+        </div>
+
+        ${e.description ? `<div class="draft-desc">${e.description}</div>` : ''}
+
+        <div class="draft-footer">
+          <select class="assign-select" onchange="assignEvent(${e.id}, this.value)" ${e.status === 'sent' ? 'disabled' : ''}>
+            ${PEOPLE.map(p => `<option value="${p}" ${e.assigned_to === p ? 'selected' : ''}>${p || 'Assign to…'}</option>`).join('')}
+          </select>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-sm" onclick="deleteEvent(${e.id})">Delete</button>
+            ${e.status !== 'sent' ? `<button class="btn-send" onclick="sendEvent(${e.id})">Send ↗</button>` : ''}
+          </div>
+        </div>
+      </div>
+    `).join('');
+    }
+
+    // ── Assign ─────────────────────────────────────────────────
+    async function assignEvent(id, person) {
+      if (!person) return;
+      try {
+        await fetch(`${API}/${id}/assign`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ assigned_to: person }),
+        });
+      } catch (e) { alert("Error: " + e.message); }
+    }
+
+    // ── Send ───────────────────────────────────────────────────
+    async function sendEvent(id) {
+      try {
+        const res = await fetch(`${API}/${id}/send`, { method: "PATCH" });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error);
+        loadDrafts();
+      } catch (e) { alert("Error: " + e.message); }
+    }
+
+    // ── Delete ─────────────────────────────────────────────────
+    async function deleteEvent(id) {
+      if (!confirm("Delete this event?")) return;
+      try {
+        const res = await fetch(`${API}/${id}`, { method: "DELETE" });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error);
+        loadDrafts();
+      } catch (e) { alert("Error: " + e.message); }
+    }
+
+    // Init count
+    updateCount();
+  </script>
+</body>
+
+</html>
